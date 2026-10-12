@@ -7,15 +7,31 @@ logger = logging.getLogger("NewsForwarder")
 
 async def forward_economic_news(clean_news_text: str, telethon_client=None) -> bool:
     """
-    Forwards cleaned economic calendar news to the user's other bot or alert chat.
-    Supports:
-    1. Telegram Bot API (HTTP webhook) using FORWARD_BOT_TOKEN and FORWARD_CHAT_ID.
-    2. Telethon userbot direct message to a bot username or chat ID.
+    Forwards cleaned economic calendar news:
+    1. Pathway A: Saves structured JSON to local disk for the other bot on the VPS.
+    2. Pathway B/C: Optionally forwards to a Telegram bot/chat if configured.
     """
     if not clean_news_text:
         return False
 
-    success = False
+    import json
+    import datetime
+
+    # 1. Local Shared File Export (Pathway A)
+    try:
+        has_high_impact = "🔴" in clean_news_text and "No high-impact" not in clean_news_text
+        payload = {
+            "updated_at": datetime.datetime.now().isoformat(),
+            "has_high_impact": has_high_impact,
+            "clean_text": clean_news_text
+        }
+        with open(config.ECONOMIC_CALENDAR_FILE, "w", encoding="utf-8") as f:
+            json.dump(payload, f, indent=2, ensure_ascii=False)
+        logger.info(f"💾 Saved economic calendar to local file: {config.ECONOMIC_CALENDAR_FILE}")
+    except Exception as e:
+        logger.error(f"❌ Failed to write economic calendar file: {e}")
+
+    success = True
 
     # Method 1: Using Telegram Bot API HTTP POST
     if config.FORWARD_BOT_TOKEN and config.FORWARD_CHAT_ID:

@@ -18,6 +18,9 @@ class Config:
     SIGNAL_CHANNEL_ID: str = os.getenv("SIGNAL_CHANNEL_ID", "")
 
     # --- Economic News Forwarding Target ---
+    # Path to local shared JSON file for existing bot (Pathway A)
+    ECONOMIC_CALENDAR_FILE: str = os.getenv("ECONOMIC_CALENDAR_FILE", "economic_calendar.json")
+
     # Can send via HTTP using a Telegram Bot Token to a chat/group,
     # or forward directly via Telethon userbot to a username/chat.
     FORWARD_BOT_TOKEN: str = os.getenv("FORWARD_BOT_TOKEN", "")
