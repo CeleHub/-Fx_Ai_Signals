@@ -56,7 +56,13 @@ async def forward_economic_news(clean_news_text: str, telethon_client=None) -> b
                     logger.info("📰 Economic news forwarded successfully via Telegram Bot API.")
                     success = True
         except Exception as e:
-            logger.error(f"❌ Failed to forward news via Telegram Bot API: {e}")
+            error_details = str(e)
+            if hasattr(e, "read"):
+                try:
+                    error_details += f" -> {e.read().decode('utf-8')}"
+                except Exception:
+                    pass
+            logger.error(f"❌ Failed to forward news via Telegram Bot API: {error_details}")
 
     # Method 2: Fallback via Telethon Userbot if client is provided and chat target is set
     if not success and telethon_client and config.FORWARD_CHAT_ID:
